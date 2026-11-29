@@ -1,14 +1,28 @@
 from pathlib import Path
 import os
+
 from django.core.management.utils import get_random_secret_key
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+DATA_DIR = Path(
+    os.environ.get(
+        'MEDICARE_DATA_DIR',
+        str(BASE_DIR)
+    )
+)
+
+DATA_DIR.mkdir(
+    parents=True,
+    exist_ok=True
+)
+
+
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
 
 if not SECRET_KEY:
-    chave_local = BASE_DIR / '.django_secret_key'
+    chave_local = DATA_DIR / '.django_secret_key'
 
     if not chave_local.exists():
         chave_local.write_text(
@@ -21,9 +35,20 @@ if not SECRET_KEY:
     ).strip()
 
 
-DEBUG = True
+DEBUG = os.environ.get(
+    'DJANGO_DEBUG',
+    'True'
+).lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        'DJANGO_ALLOWED_HOSTS',
+        '127.0.0.1,localhost'
+    ).split(',')
+    if host.strip()
+]
 
 
 INSTALLED_APPS = [
@@ -56,8 +81,11 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
+
         'DIRS': [],
+
         'APP_DIRS': True,
+
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
@@ -75,7 +103,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': DATA_DIR / 'db.sqlite3',
     }
 }
 
@@ -112,7 +140,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
 
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = DATA_DIR / 'media'
 
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -129,8 +157,10 @@ MEDICARE_KEY = os.environ.get('MEDICARE_KEY')
 
 if not MEDICARE_KEY:
     MEDICARE_KEY = (
-        BASE_DIR / '.medicare_key'
-    ).read_text(encoding='utf-8').strip()
+        DATA_DIR / '.medicare_key'
+    ).read_text(
+        encoding='utf-8'
+    ).strip()
 
 
 SESSION_COOKIE_HTTPONLY = True
