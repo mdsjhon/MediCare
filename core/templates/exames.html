@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>MediCare - Exames</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #142e4c;
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        main {
+            padding: 30px;
+        }
+
+        .topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .botao {
+            background: #2563eb;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .painel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 25px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f1f5f9;
+        }
+
+        .status {
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .solicitado {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .realizado {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .editar, .visualizar, .arquivo {
+            padding: 8px 12px;
+            border-radius: 5px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .editar {
+            background: #2563eb;
+        }
+
+        .visualizar {
+            background: #475569;
+        }
+
+        .arquivo {
+            background: #0d9488;
+        }
+
+        .acoes {
+            white-space: nowrap;
+        }
+
+        .vazio {
+            text-align: center;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <strong>✚ MediCare</strong>
+        <a href="{% url 'home' %}">Voltar ao painel</a>
+    </header>
+
+    <main>
+
+        <div class="topo">
+            <div>
+                <h1>Gestão de exames</h1>
+                <p>Gerencie os exames e resultados dos pacientes.</p>
+            </div>
+
+            <a class="botao" href="{% url 'cadastrar_exame' %}">
+                + Novo exame
+            </a>
+        </div>
+
+        <div class="painel">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Paciente</th>
+                        <th>Exame</th>
+                        <th>Médico</th>
+                        <th>Data</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for exame in exames %}
+
+                    <tr>
+                        <td>{{ exame.paciente.nome }}</td>
+                        <td>{{ exame.nome }}</td>
+                        <td>{{ exame.medico.nome }}</td>
+                        <td>{{ exame.data|date:"d/m/Y" }}</td>
+
+                        <td>
+                            <span class="status {{ exame.status }}">
+                                {{ exame.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td class="acoes">
+
+                            <a class="visualizar"
+                               href="{% url 'visualizar_exame' exame.id %}">
+                                Visualizar
+                            </a>
+
+                            <a class="editar"
+                               href="{% url 'editar_exame' exame.id %}">
+                                Editar
+                            </a>
+
+                            {% if exame.arquivo %}
+
+                            <a class="arquivo"
+                               href="{% url 'baixar_exame' exame.id %}">
+                                Baixar arquivo
+                            </a>
+
+                            {% endif %}
+
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="vazio">
+                            Nenhum exame cadastrado.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

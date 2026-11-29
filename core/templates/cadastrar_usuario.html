@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>MediCare - Cadastro de usuário</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #142e4c;
+            color: white;
+            padding: 20px 30px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        a {
+            color: #475569;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        .errorlist {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px 30px;
+            border-radius: 6px;
+        }
+
+        .helptext {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .aviso {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <strong>✚ MediCare</strong>
+    </header>
+
+    <div class="container">
+
+        <h1>Novo usuário</h1>
+
+        <p>Cadastre um usuário e defina seu perfil de acesso.</p>
+
+        <div class="aviso">
+            Médicos e pacientes devem ser vinculados aos
+            respectivos cadastros existentes no sistema.
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit">
+                Cadastrar usuário
+            </button>
+
+            <a href="{% url 'usuarios' %}">
+                Cancelar
+            </a>
+
+        </form>
+
+    </div>
+
+    <script>
+        const tipo = document.getElementById('id_tipo');
+        const medico = document.getElementById('id_medico');
+        const paciente = document.getElementById('id_paciente');
+
+        function atualizarCampos() {
+            medico.closest('p').style.display =
+                tipo.value === 'medico' ? 'block' : 'none';
+
+            paciente.closest('p').style.display =
+                tipo.value === 'paciente' ? 'block' : 'none';
+
+            if (tipo.value !== 'medico') {
+                medico.value = '';
+            }
+
+            if (tipo.value !== 'paciente') {
+                paciente.value = '';
+            }
+        }
+
+        tipo.addEventListener('change', atualizarCampos);
+        atualizarCampos();
+    </script>
+
+</body>
+</html>

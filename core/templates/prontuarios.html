@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>MediCare - Prontuários</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #142e4c;
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        main {
+            padding: 30px;
+        }
+
+        .painel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 25px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f1f5f9;
+        }
+
+        .botao {
+            background: #2563eb;
+            color: white;
+            padding: 9px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .vazio {
+            text-align: center;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <strong>✚ MediCare</strong>
+        <a href="/">Voltar ao painel</a>
+    </header>
+
+    <main>
+
+        {% if paciente %}
+
+            <h1>Histórico de {{ paciente.nome }}</h1>
+
+            <p>Registros clínicos do paciente.</p>
+
+            <a href="{% url 'pacientes' %}">
+                Voltar aos pacientes
+            </a>
+
+        {% else %}
+
+            <h1>Prontuários eletrônicos</h1>
+
+            <p>Consulte os registros dos atendimentos realizados.</p>
+
+        {% endif %}
+
+        <div class="painel">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Paciente</th>
+                        <th>Médico</th>
+                        <th>Data</th>
+                        <th>Diagnóstico</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for prontuario in prontuarios %}
+
+                    <tr>
+
+                        <td>
+                            {{ prontuario.consulta.paciente.nome }}
+                        </td>
+
+                        <td>
+                            {{ prontuario.consulta.medico.nome }}
+                        </td>
+
+                        <td>
+                            {{ prontuario.consulta.data|date:"d/m/Y" }}
+                        </td>
+
+                        <td>
+                            {{ prontuario.diagnostico|truncatechars:50 }}
+                        </td>
+
+                        <td>
+                            <a class="botao"
+                               href="{% url 'visualizar_prontuario' prontuario.id %}">
+                                Visualizar
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="vazio">
+                            Nenhum prontuário registrado.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

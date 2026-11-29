@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>MediCare - Excluir paciente</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 100px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000015;
+        }
+
+        button {
+            background: #dc2626;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        a {
+            margin-left: 15px;
+            color: #475569;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Excluir paciente</h1>
+
+        <p>
+            Tem certeza de que deseja excluir
+            <strong>{{ paciente.nome }}</strong>?
+        </p>
+
+        <p>Esta ação não poderá ser desfeita.</p>
+        {% if erro %}
+        <p style="color: red;">{{ erro }}</p>
+        {% endif %}
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <button type="submit">
+                Confirmar exclusão
+            </button>
+
+            <a href="{% url 'pacientes' %}">
+                Cancelar
+            </a>
+
+        </form>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare - Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #1e293b;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 230px;
+            background: #142e4c;
+            color: white;
+            padding: 25px 20px;
+            flex-shrink: 0;
+        }
+
+        .sidebar h2 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .sidebar p {
+            font-size: 11px;
+            color: #93c5fd;
+            margin-bottom: 30px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+
+        .sidebar a:hover {
+            background: #1e4975;
+        }
+
+        .sidebar .ativo {
+            background: #2563eb;
+        }
+
+        .conteudo {
+            flex: 1;
+            min-width: 0;
+        }
+
+        header {
+            background: white;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .usuario {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        button {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        main {
+            padding: 30px;
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .descricao {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .agendamento-rapido {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-bottom: 15px;
+        }
+
+        .agendamento-rapido:hover {
+            background: #1d4ed8;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px #00000010;
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 15px;
+            margin: 0;
+        }
+
+        .card h2 {
+            color: #2563eb;
+            font-size: 34px;
+            margin: 15px 0 0;
+        }
+
+        .painel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f1f5f9;
+        }
+
+        .empty {
+            text-align: center;
+            color: #64748b;
+        }
+
+        @media (max-width: 900px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                width: 180px;
+            }
+
+            main {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            header {
+                flex-wrap: wrap;
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .usuario {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <h2>✚ MediCare</h2>
+
+        <p>SISTEMA DE GESTÃO CLÍNICA</p>
+
+        <a class="ativo" href="{% url 'home' %}">
+            Dashboard
+        </a>
+
+        <a href="{% url 'pacientes' %}">Pacientes</a>
+
+        <a href="{% url 'medicos' %}">Médicos</a>
+
+        <a href="{% url 'agenda' %}">Agenda</a>
+
+        {% if request.user.is_superuser or request.user.perfil.tipo == 'administrador' %}
+
+            <a href="{% url 'prontuarios' %}">Prontuários</a>
+
+            <a href="{% url 'exames' %}">Exames</a>
+
+        {% endif %}
+
+        <a href="{% url 'financeiro' %}">Financeiro</a>
+
+        {% if request.user.is_superuser or request.user.perfil.tipo == 'administrador' %}
+
+            <a href="{% url 'usuarios' %}">Usuários</a>
+
+            <a href="{% url 'auditoria' %}">Auditoria</a>
+
+        {% endif %}
+
+    </aside>
+
+    <div class="conteudo">
+
+        <header>
+
+            <strong>Painel de gestão</strong>
+
+            <div class="usuario">
+
+                <span>
+                    {{ request.user.username }}
+                    —
+                    {% if request.user.is_superuser %}
+                        Administrador
+                    {% else %}
+                        {{ request.user.perfil.get_tipo_display }}
+                    {% endif %}
+                </span>
+
+                <form method="POST" action="{% url 'logout' %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit">Sair</button>
+
+                </form>
+
+            </div>
+
+        </header>
+
+        <main>
+
+            <div class="topo">
+
+                <div>
+
+                    <h1>Visão geral</h1>
+
+                    <p class="descricao">
+                        Acompanhe as informações da clínica.
+                    </p>
+
+                </div>
+
+                <a class="agendamento-rapido"
+                   href="{% url 'agendar_consulta' %}">
+                    + Agendar consulta
+                </a>
+
+            </div>
+
+            <div class="cards">
+
+                <div class="card">
+                    <h3>Pacientes cadastrados</h3>
+                    <h2>{{ total_pacientes }}</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Médicos cadastrados</h3>
+                    <h2>{{ total_medicos }}</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Consultas agendadas</h3>
+                    <h2>{{ total_consultas }}</h2>
+                </div>
+
+            </div>
+
+            <div class="painel">
+
+                <h2>Próximas consultas</h2>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Paciente</th>
+                            <th>Médico</th>
+                            <th>Horário</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for consulta in proximas_consultas %}
+
+                        <tr>
+
+                            <td>{{ consulta.paciente.nome }}</td>
+
+                            <td>{{ consulta.medico.nome }}</td>
+
+                            <td>
+                                {{ consulta.data|date:"d/m/Y" }}
+                                às
+                                {{ consulta.horario|time:"H:i" }}
+                            </td>
+
+                            <td>
+                                {{ consulta.get_status_display }}
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="4" class="empty">
+                                Nenhuma consulta agendada.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

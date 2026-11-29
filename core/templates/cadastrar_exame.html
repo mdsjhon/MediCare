@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>MediCare - Cadastro de exame</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #142e4c;
+            color: white;
+            padding: 20px 30px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        a {
+            color: #475569;
+            text-decoration: none;
+        }
+
+        .voltar {
+            margin-left: 15px;
+        }
+
+        .errorlist {
+            color: #dc2626;
+            background: #fee2e2;
+            padding: 15px 30px;
+            border-radius: 6px;
+        }
+
+        .aviso {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <strong>✚ MediCare</strong>
+    </header>
+
+    <div class="container">
+
+        <h1>
+            {% if editando %}
+                Editar exame
+            {% else %}
+                Novo exame
+            {% endif %}
+        </h1>
+
+        <p>Preencha as informações do exame.</p>
+
+        <div class="aviso">
+            Formatos permitidos: PDF, PNG e JPG.
+            Tamanho máximo: 5 MB.
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for campo in form %}
+
+                <p>
+                    {{ campo.label_tag }}
+
+                    {% if campo.name == 'arquivo' %}
+
+                        {% if form.instance.arquivo %}
+                            Arquivo atual:
+                            <a href="{% url 'baixar_exame' form.instance.id %}">
+                                Baixar arquivo
+                            </a>
+                        {% endif %}
+
+                        <input type="file"
+                               name="arquivo"
+                               id="id_arquivo"
+                               accept=".pdf,.png,.jpg,.jpeg">
+
+                    {% else %}
+
+                        {{ campo }}
+
+                    {% endif %}
+
+                    {{ campo.errors }}
+                </p>
+
+            {% endfor %}
+
+            <button type="submit">
+                Salvar exame
+            </button>
+
+            <a class="botao" href="{% url 'home' %}">
+                Voltar ao painel
+            </a>
+
+        </form>
+
+    </div>
+
+</body>
+</html>

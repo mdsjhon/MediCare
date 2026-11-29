@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>MediCare - Cancelar consulta</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #142e4c;
+            color: white;
+            padding: 20px 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        button {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        a {
+            margin-left: 15px;
+            color: #475569;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <strong>✚ MediCare</strong>
+    </header>
+
+    <div class="container">
+
+        <h1>Cancelar consulta</h1>
+
+        <p>Deseja realmente cancelar esta consulta?</p>
+
+        <p>
+            <strong>Paciente:</strong>
+            {{ consulta.paciente.nome }}
+        </p>
+
+        <p>
+            <strong>Médico:</strong>
+            {{ consulta.medico.nome }}
+        </p>
+
+        <p>
+            <strong>Data:</strong>
+            {{ consulta.data|date:"d/m/Y" }}
+        </p>
+
+        <p>
+            <strong>Horário:</strong>
+            {{ consulta.horario|time:"H:i" }}
+        </p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <button type="submit">
+                Confirmar cancelamento
+            </button>
+
+            <a href="{% url 'agenda' %}">
+                Voltar
+            </a>
+
+        </form>
+
+    </div>
+
+</body>
+</html>

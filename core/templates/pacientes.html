@@ -1,0 +1,87 @@
+{% extends 'listagem_base.html' %}
+
+{% block titulo %}Pacientes{% endblock %}
+
+{% block cabecalho %}Pacientes{% endblock %}
+
+{% block descricao %}
+Gerencie os pacientes cadastrados na clínica.
+{% endblock %}
+
+{% block placeholder %}
+Pesquisar por nome ou CPF
+{% endblock %}
+
+{% block novo %}
+<a class="botao" href="{% url 'cadastrar_paciente' %}">
+    + Novo paciente
+</a>
+{% endblock %}
+
+{% block tabela %}
+
+<table>
+
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>Nascimento</th>
+            <th>Telefone</th>
+            <th>E-mail</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for paciente in pacientes %}
+
+        <tr>
+            <td>{{ paciente.nome }}</td>
+            <td>{{ paciente.cpf }}</td>
+            <td>{{ paciente.data_nascimento|date:"d/m/Y" }}</td>
+            <td>{{ paciente.telefone }}</td>
+            <td>{{ paciente.email|default:"—" }}</td>
+
+            <td>
+                <div class="acoes">
+
+                    <a class="botao"
+                       href="{% url 'editar_paciente' paciente.id %}">
+                        Editar
+                    </a>
+
+                    {% if request.user.is_superuser or request.user.perfil.tipo == 'administrador' %}
+
+                        <a class="botao verde"
+                           href="{% url 'historico_paciente' paciente.id %}">
+                            Histórico
+                        </a>
+
+                        <a class="botao vermelho"
+                           href="{% url 'excluir_paciente' paciente.id %}">
+                            Excluir
+                        </a>
+
+                    {% endif %}
+
+                </div>
+            </td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="6" class="vazio">
+                Nenhum paciente encontrado.
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% endblock %}

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare - Auditoria</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #142e4c;
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        main {
+            padding: 30px;
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .descricao {
+            color: #64748b;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px #00000010;
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .card h2 {
+            color: #2563eb;
+            font-size: 32px;
+            margin: 15px 0 0;
+        }
+
+        .painel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 25px;
+            overflow-x: auto;
+        }
+
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: white;
+        }
+
+        input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        button, .botao {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .limpar {
+            background: #64748b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 15px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f1f5f9;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .sucesso {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .redirecionamento {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .erro {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .aviso {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 25px;
+            font-size: 14px;
+        }
+
+        .paginacao {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .paginacao a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .vazio {
+            text-align: center;
+            color: #64748b;
+        }
+
+        @media (max-width: 900px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            main {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <strong>✚ MediCare</strong>
+        <a href="{% url 'home' %}">Voltar ao painel</a>
+    </header>
+
+    <main>
+
+        <h1>Auditoria do sistema</h1>
+
+        <p class="descricao">
+            Acompanhe os acessos e operações realizados no MediCare.
+        </p>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total de registros</h3>
+                <h2>{{ total_logs }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Logins realizados</h3>
+                <h2>{{ total_logins }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Acessos negados</h3>
+                <h2>{{ total_bloqueios }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Falhas de login</h3>
+                <h2>{{ total_falhas_login }}</h2>
+            </div>
+
+        </div>
+
+        <div class="aviso">
+            Os registros são gerados automaticamente.
+            Não é permitida a edição ou exclusão pela interface.
+        </div>
+
+        <div class="painel">
+
+            <h2>Histórico de atividades</h2>
+
+            <form method="GET" class="filtros">
+
+                <input type="text"
+                       name="busca"
+                       placeholder="Buscar usuário, ação ou rota"
+                       value="{{ busca }}">
+
+                <select name="perfil">
+
+                    <option value="">Todos os perfis</option>
+
+                    <option value="administrador"
+                        {% if perfil == 'administrador' %}selected{% endif %}>
+                        Administrador
+                    </option>
+
+                    <option value="medico"
+                        {% if perfil == 'medico' %}selected{% endif %}>
+                        Médico
+                    </option>
+
+                    <option value="recepcao"
+                        {% if perfil == 'recepcao' %}selected{% endif %}>
+                        Recepcionista
+                    </option>
+
+                    <option value="paciente"
+                        {% if perfil == 'paciente' %}selected{% endif %}>
+                        Paciente
+                    </option>
+
+                    <option value="sem perfil"
+                        {% if perfil == 'sem perfil' %}selected{% endif %}>
+                        Sem perfil
+                    </option>
+
+                </select>
+
+                <button type="submit">Pesquisar</button>
+
+                <a class="botao limpar"
+                   href="{% url 'auditoria' %}">
+                    Limpar
+                </a>
+
+            </form>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Data e hora</th>
+                        <th>Usuário</th>
+                        <th>Perfil</th>
+                        <th>Atividade</th>
+                        <th>Método</th>
+                        <th>Rota</th>
+                        <th>HTTP</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for log in logs %}
+
+                    <tr>
+
+                        <td>
+                            {{ log.data_hora|date:"d/m/Y H:i:s" }}
+                        </td>
+
+                        <td>{{ log.usuario }}</td>
+
+                        <td>{{ log.perfil|capfirst }}</td>
+
+                        <td>{{ log.acao }}</td>
+
+                        <td>{{ log.metodo }}</td>
+
+                        <td>{{ log.rota }}</td>
+
+                        <td>
+
+                            {% if log.status_http >= 400 %}
+
+                                <span class="status erro">
+                                    {{ log.status_http }}
+                                </span>
+
+                            {% elif log.status_http >= 300 %}
+
+                                <span class="status redirecionamento">
+                                    {{ log.status_http }}
+                                </span>
+
+                            {% else %}
+
+                                <span class="status sucesso">
+                                    {{ log.status_http }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>{{ log.ip|default:"—" }}</td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="8" class="vazio">
+                            Nenhum registro encontrado.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            <div class="paginacao">
+
+                {% if logs.has_previous %}
+
+                    <a href="?pagina={{ logs.previous_page_number }}&busca={{ busca|urlencode }}&perfil={{ perfil|urlencode }}">
+                        Anterior
+                    </a>
+
+                {% endif %}
+
+                <span>
+                    Página {{ logs.number }}
+                    de {{ logs.paginator.num_pages }}
+                </span>
+
+                {% if logs.has_next %}
+
+                    <a href="?pagina={{ logs.next_page_number }}&busca={{ busca|urlencode }}&perfil={{ perfil|urlencode }}">
+                        Próxima
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

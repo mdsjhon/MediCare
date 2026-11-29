@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>MediCare - Visualizar prontuário</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #142e4c;
+            color: white;
+            padding: 20px 30px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .informacoes {
+            background: #eff6ff;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .secao {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 15px 0;
+        }
+
+        .secao p {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .botao {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        small {
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <strong>✚ MediCare</strong>
+    </header>
+
+    <div class="container">
+
+        <h1>Registro clínico</h1>
+
+        <div class="informacoes">
+
+            <p>
+                <strong>Paciente:</strong>
+                {{ prontuario.consulta.paciente.nome }}
+            </p>
+
+            <p>
+                <strong>Médico:</strong>
+                {{ prontuario.consulta.medico.nome }}
+            </p>
+
+            <p>
+                <strong>CRM:</strong>
+                {{ prontuario.consulta.medico.crm }}
+            </p>
+
+            <p>
+                <strong>Data:</strong>
+                {{ prontuario.consulta.data|date:"d/m/Y" }}
+            </p>
+
+        </div>
+
+        <div class="secao">
+            <h2>Anamnese</h2>
+            <p>{{ prontuario.anamnese }}</p>
+        </div>
+
+        <div class="secao">
+            <h2>Diagnóstico</h2>
+            <p>{{ prontuario.diagnostico }}</p>
+        </div>
+
+        <div class="secao">
+            <h2>Prescrição médica</h2>
+            <p>{{ prontuario.prescricao|default:"Não informado" }}</p>
+        </div>
+
+        <div class="secao">
+            <h2>Evolução clínica</h2>
+            <p>{{ prontuario.evolucao|default:"Não informado" }}</p>
+        </div>
+
+        <p>
+            <small>
+                Registro criado em:
+                {{ prontuario.criado_em|date:"d/m/Y H:i" }}
+            </small>
+        </p>
+
+        <a class="botao" href="{% url 'home' %}">
+                 ao painel
+        </a>
+
+    </div>
+
+</body>
+</html>

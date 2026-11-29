@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>MediCare - Visualizar exame</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #142e4c;
+            color: white;
+            padding: 20px 30px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .informacoes {
+            background: #eff6ff;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .secao {
+            padding: 20px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .secao p {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .botao, .arquivo {
+            display: inline-block;
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .botao {
+            background: #2563eb;
+            margin-top: 25px;
+        }
+
+        .arquivo {
+            background: #0d9488;
+        }
+
+        .status {
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .solicitado {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .realizado {
+            background: #dcfce7;
+            color: #166534;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <strong>✚ MediCare</strong>
+    </header>
+
+    <div class="container">
+
+        <h1>{{ exame.nome }}</h1>
+
+        <div class="informacoes">
+
+            <p>
+                <strong>Paciente:</strong>
+                {{ exame.paciente.nome }}
+            </p>
+
+            <p>
+                <strong>Médico responsável:</strong>
+                {{ exame.medico.nome }}
+            </p>
+
+            <p>
+                <strong>CRM:</strong>
+                {{ exame.medico.crm }}
+            </p>
+
+            <p>
+                <strong>Data:</strong>
+                {{ exame.data|date:"d/m/Y" }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+
+                <span class="status {{ exame.status }}">
+                    {{ exame.get_status_display }}
+                </span>
+            </p>
+
+        </div>
+
+        <div class="secao">
+
+            <h2>Resultado do exame</h2>
+
+            <p>{{ exame.resultado|default:"Resultado ainda não informado." }}</p>
+
+        </div>
+
+        <div class="secao">
+
+            <h2>Arquivo anexado</h2>
+
+            {% if exame.arquivo %}
+
+                <a class="arquivo"
+                   href="{% url 'baixar_exame' exame.id %}">
+                    Baixar resultado
+                </a>
+
+            {% else %}
+
+                <p>Nenhum arquivo anexado.</p>
+
+            {% endif %}
+
+        </div>
+
+        <a class="botao" href="{% url 'home' %}">
+             Voltar ao painel
+        </a>
+
+        {% if request.user.is_superuser or request.user.perfil.tipo == 'administrador' or request.user.perfil.tipo == 'medico' %}
+
+        <a class="botao" href="{% url 'editar_exame' exame.id %}">
+            Editar exame
+        </a>
+
+        {% endif %}
+
+</body>
+</html>

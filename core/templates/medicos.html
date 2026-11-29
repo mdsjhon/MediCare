@@ -1,0 +1,87 @@
+{% extends 'listagem_base.html' %}
+
+{% block titulo %}Médicos{% endblock %}
+
+{% block cabecalho %}Médicos{% endblock %}
+
+{% block descricao %}
+Gerencie os profissionais da clínica.
+{% endblock %}
+
+{% block placeholder %}
+Pesquisar por nome, CRM ou especialidade
+{% endblock %}
+
+{% block novo %}
+<a class="botao" href="{% url 'cadastrar_medico' %}">
+    + Novo médico
+</a>
+{% endblock %}
+
+{% block tabela %}
+
+<table>
+
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>CRM</th>
+            <th>Especialidade</th>
+            <th>Telefone</th>
+            <th>Horário</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for medico in medicos %}
+
+        <tr>
+            <td>{{ medico.nome }}</td>
+            <td>{{ medico.crm }}</td>
+            <td>{{ medico.especialidade }}</td>
+            <td>{{ medico.telefone }}</td>
+
+            <td>
+                {{ medico.horario_inicio|time:"H:i" }}
+                às
+                {{ medico.horario_fim|time:"H:i" }}
+            </td>
+
+            <td>
+                <div class="acoes">
+
+                    <a class="botao"
+                       href="{% url 'editar_medico' medico.id %}">
+                        Editar
+                    </a>
+
+                    {% if request.user.is_superuser or request.user.perfil.tipo == 'administrador' %}
+
+                        <a class="botao vermelho"
+                           href="{% url 'excluir_medico' medico.id %}">
+                            Excluir
+                        </a>
+
+                    {% endif %}
+
+                </div>
+            </td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="6" class="vazio">
+                Nenhum médico encontrado.
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% endblock %}

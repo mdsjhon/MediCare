@@ -1,0 +1,132 @@
+{% extends 'listagem_base.html' %}
+
+{% block titulo %}Agenda{% endblock %}
+
+{% block cabecalho %}Agenda de consultas{% endblock %}
+
+{% block descricao %}
+Acompanhe e organize os atendimentos da clínica.
+{% endblock %}
+
+{% block placeholder %}
+Pesquisar por paciente ou médico
+{% endblock %}
+
+{% block novo %}
+<a class="botao" href="{% url 'agendar_consulta' %}">
+    + Agendar consulta
+</a>
+{% endblock %}
+
+{% block filtros %}
+
+<select name="status" aria-label="Status da consulta">
+
+    <option value="">Todos os status</option>
+
+    <option value="agendada"
+        {% if status == 'agendada' %}selected{% endif %}>
+        Agendadas
+    </option>
+
+    <option value="realizada"
+        {% if status == 'realizada' %}selected{% endif %}>
+        Realizadas
+    </option>
+
+    <option value="cancelada"
+        {% if status == 'cancelada' %}selected{% endif %}>
+        Canceladas
+    </option>
+
+</select>
+
+{% endblock %}
+
+{% block tabela %}
+
+<table>
+
+    <thead>
+        <tr>
+            <th>Paciente</th>
+            <th>Médico</th>
+            <th>Data</th>
+            <th>Horário</th>
+            <th>Status</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for consulta in consultas %}
+
+        <tr>
+
+            <td>{{ consulta.paciente__nome }}</td>
+
+            <td>{{ consulta.medico__nome }}</td>
+
+            <td>{{ consulta.data|date:"d/m/Y" }}</td>
+
+            <td>{{ consulta.horario|time:"H:i" }}</td>
+
+            <td>
+                <span class="status {{ consulta.status }}">
+                    {{ consulta.status|capfirst }}
+                </span>
+            </td>
+
+            <td>
+
+                <div class="acoes">
+
+                    {% if consulta.status == 'agendada' %}
+
+                        <a class="botao"
+                           href="{% url 'remarcar_consulta' consulta.id %}">
+                            Remarcar
+                        </a>
+
+                        <a class="botao vermelho"
+                           href="{% url 'cancelar_consulta' consulta.id %}">
+                            Cancelar
+                        </a>
+
+                        {% if request.user.is_superuser or request.user.perfil.tipo == 'administrador' %}
+
+                            <a class="botao verde"
+                               href="{% url 'atender_consulta' consulta.id %}">
+                                Atender
+                            </a>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        —
+
+                    {% endif %}
+
+                </div>
+
+            </td>
+
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="6" class="vazio">
+                Nenhuma consulta encontrada.
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% endblock %}
